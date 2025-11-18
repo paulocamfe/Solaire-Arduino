@@ -13,21 +13,29 @@ interface SensoresData {
 export default function Dashboard() {
   const [data, setData] = useState<SensoresData | null>(null);
 
+ // ...existing code...
+// ...existing code...
   useEffect(() => {
-    // Simula dados do ESP32
     const fetchData = async () => {
-      setData({
-        temperatura: Number((Math.random() * 40).toFixed(2)),
-        corrente: Number((Math.random() * 20).toFixed(2)),
-        tensao: Number((Math.random() * 15).toFixed(2)),
-        potencia: Number((Math.random() * 100).toFixed(2)),
-      });
+      try {
+        const response = await fetch("http://192.168.137.181/estado", {
+          method: "GET",
+        }); // Troque para o IP do seu ESP32
+        if (!response.ok) throw new Error("Erro ao buscar dados do ESP32");
+        const json = await response.json();
+        setData(json);
+      } catch (error) {
+        console.error("Erro ao buscar dados:", error);
+        setData(null);
+      }
     };
 
     fetchData();
-    const interval = setInterval(fetchData, 2000);
+    const interval = setInterval(fetchData, 7000);
     return () => clearInterval(interval);
   }, []);
+// ...existing code...
+// ...existing code...
 
   return (
     <main style={{
